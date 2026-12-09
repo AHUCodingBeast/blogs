@@ -45,6 +45,7 @@
 - [Docker 核心原理与常用命令（含 Docker Compose）](运维/Docker-Core-Notes.md)
 - [K8s 核心概念：研发视角速查手册（Pod、Deployment、Service、ConfigMap、Ingress、HPA）](运维/K8s-Core-Concepts-Notes.md)
 - [阿里云部署架构实战：VPC、ALB、网关、K8s 集群、出入网配置从零搭建](运维/Aliyun-Deployment-Architecture-Notes.md)
+- [阿里云 VPC 组网笔记：从项目实战出发，全面解析 VPC、CEN、TR、专线、NAT 网关等核心概念](运维/Aliyun-VPC-infra-Notes.md)
 
 ## 方案设计
 
