@@ -90,6 +90,25 @@
 - [Pi Agent 使用指南](AI/Pi-guide.md)
 
 
+# 嵌入式（ESP32 方向）
+
+> 来源：[Ohmwork](https://ohmwork.linjiejim.com/learn/basics)。按阶段复习 + 单 topic 深入两层组织；绘图约定见 [AGENT.md](AGENT.md)。
+
+## 阶段复习笔记
+
+- [阶段1 · 电路基础（分压/RC/元件/交流）](嵌入式/stage1-circuit-basics.md)
+- [阶段2 · 半导体与电源（二极管/BJT/MOSFET/稳压/电池）](嵌入式/stage2-semiconductors-power.md)
+- [阶段3 · 数字与单片机通信（ADC/PWM/GPIO/UART/I2C/SPI）](嵌入式/stage3-digital-mcu.md)
+
+## 单 topic 深入
+
+- [ADC 与 DAC](嵌入式/03-adc-dac.md)
+- [PWM 脉宽调制](嵌入式/04-pwm.md)
+- [MOSFET](嵌入式/05-mosfet.md)
+- [方波的傅里叶分解](嵌入式/06-fourier-square-wave.md)
+- [单片机与 GPIO](嵌入式/07-gpio.md)
+
+
 # 优秀文章链接
 
 - [面试官最爱问：CPU100%如何处理？](https://juejin.cn/post/7383100103000965130)
