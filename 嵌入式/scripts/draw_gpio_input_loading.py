@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from common import compose, elm, new_drawing, render, setup  # noqa: E402
 
 setup()
-out = Path(__file__).resolve().parent.parent / "gpio_input_loading.png"
+out = Path(__file__).resolve().parent.parent / "imgs" / "gpio_input_loading.png"
 
 
 def wire(d, a, b):

@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from common import compose, elm, new_drawing, render, setup  # noqa: E402
 
 setup()
-out = Path(__file__).resolve().parent.parent / "stage1_divider_rc.png"
+out = Path(__file__).resolve().parent.parent / "imgs" / "stage1_divider_rc.png"
 
 
 def wire(d, a, b):

@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from common import compose, elm, new_drawing, render, setup, NMos  # noqa: E402
 
 setup()
-out = Path(__file__).resolve().parent.parent / "stage2_flyback.png"
+out = Path(__file__).resolve().parent.parent / "imgs" / "stage2_flyback.png"
 
 
 def wire(d, a, b):

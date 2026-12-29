@@ -13,7 +13,7 @@ from common import BG, setup  # noqa: E402
 
 setup()
 
-out = Path(__file__).resolve().parent.parent / "fourier_harmonic_math.png"
+out = Path(__file__).resolve().parent.parent / "imgs" / "fourier_harmonic_math.png"
 
 x = np.linspace(0, 2 * np.pi, 1000)
 fund = np.sin(x)

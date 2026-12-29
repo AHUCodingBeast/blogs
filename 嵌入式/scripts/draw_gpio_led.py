@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from common import compose, elm, new_drawing, render, setup  # noqa: E402
 
 setup()
-out = Path(__file__).resolve().parent.parent / "gpio_led.png"
+out = Path(__file__).resolve().parent.parent / "imgs" / "gpio_led.png"
 
 with new_drawing() as d:
     d += elm.SourceV(label="GPIO\n输出高 3.3V", labelloc="left").up()

@@ -66,6 +66,6 @@ fig.text(0.5, 0.02,
          "钳位电压≈0.7V，保护按键触点（半导体驱动时保护 MOSFET）。两侧回路电气隔离，无需共地。",
          ha="center", fontsize=12, color="#333")
 fig.tight_layout(rect=[0, 0.06, 1, 1])
-out = pathlib.Path(__file__).resolve().parent.parent / "继电器-修正版.png"
+out = pathlib.Path(__file__).resolve().parent.parent / "imgs" / "继电器-修正版.png"
 fig.savefig(out, dpi=110, facecolor="#F8FAFC")
 print("saved", out)

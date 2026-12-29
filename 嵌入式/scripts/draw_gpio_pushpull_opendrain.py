@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from common import compose, elm, new_drawing, render, setup, NMos, PMos  # noqa: E402
 
 setup()
-out = Path(__file__).resolve().parent.parent / "gpio_pushpull_opendrain.png"
+out = Path(__file__).resolve().parent.parent / "imgs" / "gpio_pushpull_opendrain.png"
 
 
 def wire(d, a, b):

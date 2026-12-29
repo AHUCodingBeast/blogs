@@ -14,7 +14,7 @@ from common import BG, setup  # noqa: E402
 setup()
 
 VREF = 3.3
-out = Path(__file__).resolve().parent.parent / "quantization.png"
+out = Path(__file__).resolve().parent.parent / "imgs" / "quantization.png"
 
 fig, axes = plt.subplots(1, 2, figsize=(15, 6))
 

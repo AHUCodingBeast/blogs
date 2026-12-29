@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from common import BG, C, compose, elm, new_drawing, render, setup, NMos  # noqa: E402
 
 setup()
-out = Path(__file__).resolve().parent.parent / "mosfet_structure.png"
+out = Path(__file__).resolve().parent.parent / "imgs" / "mosfet_structure.png"
 
 # ---------- 左：剖面图 ----------
 fig, ax = plt.subplots(figsize=(8, 6.5))
