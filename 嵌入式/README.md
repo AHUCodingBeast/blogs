@@ -43,5 +43,5 @@ flowchart TD
 ## 配图与脚本
 
 - 图片统一放在 [imgs/](imgs/)，与笔记分离；笔记里用 `imgs/xxx.png` 引用。
-- 生成脚本在 [scripts/](scripts/)，改图 = 改脚本重跑；公共工具 [scripts/common.py](scripts/common.py)。
+- 生成脚本在 [scripts/](scripts/)（**仅本地保留，已 gitignore 不入库**），改图 = 改脚本重跑；公共工具 [scripts/common.py](scripts/common.py)。入库的是生成好的图。
 - 电路图用显式坐标布局，生成后目视检查无文字重叠再入库。
