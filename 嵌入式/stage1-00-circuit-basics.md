@@ -216,6 +216,12 @@ $$f_c = \frac{1}{2\pi R C}$$
 
 **本质：频率感知的分压器。** 不是"挡住"高频，是给高频一条更好走的路（到地）。
 
+![RC 充放电动画](imgs/rc_charge.gif)
+
+**动画在说什么：** 红点沿曲线走 = 电容电压随时间爬升（充电）/ 衰减（放电）；约 5τ 充满/放完，τ=RC 越大越慢。
+
+> 想动手拖 R/C 看 τ 怎么变：[RC 交互演示](demos/rc-interactive.html)（单文件 HTML、零依赖，浏览器打开即可；GitHub  markdown 不跑 JS，需本地打开或托管到 Pages）。
+
 ESP32 三大应用：
 1. **ADC 抗混叠**：滤掉采样率一半以上的高频噪声（[阶段3·ADC](stage3-00-digital-mcu.md)）。
 2. **PWM 平滑成直流**：把方波抹平成平均电压 = 廉价 DAC（[阶段3·PWM](stage3-00-digital-mcu.md)）。

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RC 充放电交互演示</title>
+<style>
+  :root{--bg:#f8fafc;--ink:#111;--acc:#e8871e;--blue:#3776ab;}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:24px;}
+  .wrap{max-width:860px;margin:0 auto;}
+  h1{font-size:20px;}
+  .panel{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin-bottom:16px;}
+  .row{display:flex;gap:24px;flex-wrap:wrap;align-items:center;}
+  label{font-size:14px;}
+  input[type=range]{width:180px;vertical-align:middle;}
+  .val{font-variant-numeric:tabular-nums;font-weight:600;}
+  button{padding:6px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:14px;}
+  button.on{background:var(--acc);color:#fff;border-color:var(--acc);}
+  svg{width:100%;height:auto;display:block;}
+  .read{font-size:14px;line-height:1.7;}
+  code{background:#eef2f7;padding:1px 5px;border-radius:4px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>RC 充放电交互演示（拖滑杆看 τ 怎么变）</h1>
+
+  <div class="panel">
+    <div class="row">
+      <label>R <input id="r" type="range" min="0.5" max="10" step="0.5" value="1.5"> <span class="val" id="rv">1.5 kΩ</span></label>
+      <label>C <input id="c" type="range" min="47" max="1000" step="47" value="220"> <span class="val" id="cv">220 µF</span></label>
+      <button id="mode" class="on">充电</button>
+      <button id="play">暂停</button>
+      <button id="reset">重置</button>
+    </div>
+    <div class="read" id="info"></div>
+  </div>
+
+  <div class="panel">
+    <svg id="circ" viewBox="0 0 420 150"></svg>
+  </div>
+
+  <div class="panel">
+    <svg id="plot" viewBox="0 0 860 300"></svg>
+  </div>
+
+  <div class="panel read">
+    <b>怎么玩：</b>拖 R / C 看时间常数 <code>τ=RC</code> 变大→曲线变"慢"；点"充电/放电"切换；曲线红点=当前时刻。<br>
+    <b>结论：</b>约 5τ 充满/放完；τ 越大越平滑但响应越慢（PWM 滤波的权衡就是这个）。
+  </div>
+</div>
+
+<script>
+(function(){
+  var V=3.3;
+  var r=document.getElementById('r'), c=document.getElementById('c');
+  var rv=document.getElementById('rv'), cv=document.getElementById('cv');
+  var modeBtn=document.getElementById('mode'), playBtn=document.getElementById('play'), resetBtn=document.getElementById('reset');
+  var info=document.getElementById('info');
+  var circ=document.getElementById('circ'), plot=document.getElementById('plot');
+  var charging=true, playing=true, t=0, last=null;
+
+  function tau(){ return (+r.value*1e3)*(+c.value*1e-6); } // 秒
+  function fmtTau(s){ return s>=1? s.toFixed(2)+' s' : (s*1000).toFixed(1)+' ms'; }
+
+  // ---- 电路 SVG（静态骨架 + 电容填充动态）----
+  function drawCircuit(vc){
+    var fill = Math.max(0,Math.min(1,vc/V));
+    var h = 40*fill;
+    circ.innerHTML =
+      '<line x1="20" y1="30" x2="120" y2="30" stroke="#111" stroke-width="2"/>'+
+      '<rect x="120" y="22" width="60" height="16" fill="none" stroke="#111" stroke-width="2"/>'+ // R
+      '<text x="150" y="14" text-anchor="middle" font-size="13">R</text>'+
+      '<line x1="180" y1="30" x2="260" y2="30" stroke="#111" stroke-width="2"/>'+
+      '<line x1="260" y1="30" x2="260" y2="60" stroke="#111" stroke-width="2"/>'+
+      '<line x1="240" y1="60" x2="280" y2="60" stroke="#111" stroke-width="3"/>'+ // C 上板
+      '<line x1="240" y1="72" x2="280" y2="72" stroke="#111" stroke-width="3"/>'+ // C 下板
+      '<rect x="242" y="'+(72-h*0.3)+'" width="36" height="'+(h*0.3)+'" fill="#e8871e" opacity="0.5"/>'+
+      '<line x1="260" y1="72" x2="260" y2="110" stroke="#111" stroke-width="2"/>'+
+      '<line x1="20" y1="110" x2="260" y2="110" stroke="#111" stroke-width="2"/>'+
+      '<line x1="20" y1="30" x2="20" y2="110" stroke="#111" stroke-width="2"/>'+
+      '<line x1="12" y1="62" x2="28" y2="62" stroke="#111" stroke-width="3"/>'+ // 电池+
+      '<line x1="16" y1="72" x2="24" y2="72" stroke="#111" stroke-width="2"/>'+ // 电池-
+      '<text x="34" y="70" font-size="13">3.3V</text>'+
+      '<text x="300" y="68" font-size="13">Vc='+vc.toFixed(2)+'V</text>'+
+      '<text x="150" y="130" text-anchor="middle" font-size="12" fill="#666">充电时电流流过 R 给 C 充电；C 电压不能突变</text>';
+  }
+
+  // ---- 曲线 SVG ----
+  var W=860,H=300,L=50,B=260,TOP=20,RIGHT=840;
+  function x(ms,maxMs){ return L+(RIGHT-L)*ms/maxMs; }
+  function y(v){ return B-(B-TOP)*v/V; }
+  function drawPlot(){
+    var T=5*tau()*1000; // ms
+    var pts=[];
+    var cur = charging? V*(1-Math.exp(-t/tau())) : V*Math.exp(-t/tau());
+    var n=120;
+    for(var i=0;i<=n;i++){
+      var ms=T*i/n;
+      var v = charging? V*(1-Math.exp(-ms/1000/tau())) : V*Math.exp(-ms/1000/tau());
+      pts.push(x(ms,T).toFixed(1)+','+y(v).toFixed(1));
+    }
+    var s='<line x1="'+L+'" y1="'+B+'" x2="'+RIGHT+'" y2="'+B+'" stroke="#111"/>'+
+          '<line x1="'+L+'" y1="'+B+'" x2="'+L+'" y2="'+TOP+'" stroke="#111"/>'+
+          '<line x1="'+L+'" y1="'+y(V)+'" x2="'+RIGHT+'" y2="'+y(V)+'" stroke="#999" stroke-dasharray="4 4"/>'+
+          '<text x="'+(RIGHT-4)+'" y="'+(y(V)-6)+'" text-anchor="end" font-size="12" fill="#666">3.3V</text>'+
+          '<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+(charging?'#e8871e':'#3776ab')+'" stroke-width="2.5"/>';
+    // 已走过部分加粗 + 红点
+    var done=[];
+    var m=Math.min(t*1000,T);
+    for(var j=0;j<=n;j++){
+      var ms2=T*j/n; if(ms2>m) break;
+      var v2= charging? V*(1-Math.exp(-ms2/1000/tau())) : V*Math.exp(-ms2/1000/tau());
+      done.push(x(ms2,T).toFixed(1)+','+y(v2).toFixed(1));
+    }
+    s+='<polyline points="'+done.join(' ')+'" fill="none" stroke="#c00000" stroke-width="3"/>'+
+       '<circle cx="'+x(m,T)+'" cy="'+y(cur)+'" r="6" fill="#c00000"/>'+
+       '<text x="'+L+'" y="'+(H-6)+'" font-size="12" fill="#666">0</text>'+
+       '<text x="'+RIGHT+'" y="'+(H-6)+'" text-anchor="end" font-size="12" fill="#666">'+T.toFixed(0)+' ms (5τ)</text>'+
+       '<text x="'+(L+8)+'" y="'+(TOP+16)+'" font-size="13" font-weight="bold">'+(charging?'充电 Vc=V(1−e^(−t/τ))':'放电 Vc=V·e^(−t/τ))')+'</text>';
+    plot.innerHTML=s;
+    return cur;
+  }
+
+  function tick(ts){
+    if(last==null) last=ts;
+    var dt=(ts-last)/1000; last=ts;
+    if(playing){ t+=dt; if(t>5*tau()) t=0; }
+    var vc=drawPlot();
+    drawCircuit(vc);
+    info.innerHTML='τ = RC = <span class="val">'+fmtTau(tau())+'</span>　|　t = <span class="val">'+(t*1000).toFixed(0)+' ms</span>　|　Vc = <span class="val">'+vc.toFixed(2)+' V</span>　|　5τ ≈ <span class="val">'+fmtTau(5*tau())+'</span>（充满/放完）';
+    requestAnimationFrame(tick);
+  }
+
+  r.oninput=function(){ rv.textContent=(+r.value).toFixed(1)+' kΩ'; t=0; };
+  c.oninput=function(){ cv.textContent=c.value+' µF'; t=0; };
+  modeBtn.onclick=function(){ charging=!charging; modeBtn.textContent=charging?'充电':'放电'; modeBtn.classList.toggle('on',charging); t=0; };
+  playBtn.onclick=function(){ playing=!playing; playBtn.textContent=playing?'暂停':'播放'; };
+  resetBtn.onclick=function(){ t=0; };
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
