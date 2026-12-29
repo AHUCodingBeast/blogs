@@ -82,6 +82,72 @@ Access-Control-Allow-Headers: Authorization, Content-Type
 Access-Control-Allow-Credentials: true
 ```
 
+#### 每条响应头含义
+
+| 响应头 | 含义 | 配置要点 |
+| :--- | :--- | :--- |
+| `Access-Control-Allow-Origin` | 允许**哪个源**读取本响应。浏览器用请求的 `Origin` 头与之比对，不一致就拦截响应 | 只能写具体 Origin（如 `https://frontend.com`）或单独的 `*`；**不支持** `https://*.frontend.com` 这类通配符写法 |
+| `Access-Control-Allow-Methods` | 允许跨域请求使用哪些 HTTP 方法 | 只在预检响应中出现；真实请求的方法不在名单内，预检直接失败 |
+| `Access-Control-Allow-Headers` | **允许**（白名单）跨域请求**携带**哪些自定义请求头。是"允许带什么"，不是"必须带什么"——不带任何自定义头也照常访问 | 只在预检响应中出现：预检时浏览器通过 `Access-Control-Request-Headers` 声明想带的头，服务端用本头回答是否放行；带了名单外的头会被浏览器拦截并报 CORS 错误 |
+| `Access-Control-Allow-Credentials` | 允许跨域请求携带 Cookie / HTTP 认证信息 | 与 `Allow-Origin: *` 互斥，必须搭配具体 Origin；前端也要显式声明（`fetch` 传 `credentials: 'include'`）才会真正带 Cookie |
+
+> 💡 **生效范围**：`Allow-Origin`、`Allow-Credentials` 在预检响应和真实响应中都要有；`Allow-Methods`、`Allow-Headers`、`Max-Age` 只在预检响应中有意义。
+
+#### 深入理解 Allow-Credentials（问题驱动）
+
+**Q1：跨域请求默认带 Cookie 吗？**
+
+**不带**，这是浏览器的防御性默认。Cookie 按域存储：用户在 `api.com` 登录过的 Cookie，`frontend.com` 页面里的 JS 发请求时浏览器默认不给带——否则任何恶意网站嵌段 JS 就能借用户身份调你的接口。
+
+| 请求类型 | 默认带 Cookie？ |
+| :--- | :--- |
+| 同源请求（`frontend.com` → `frontend.com/api`） | ✅ 带 |
+| 跨域请求（`frontend.com` → `api.com`） | ❌ 不带，即使浏览器里存着 `api.com` 的 Cookie |
+
+**Q2：前端怎么让跨域请求带上 Cookie？**
+
+显式声明，这是"第一把锁"：
+
+```javascript
+fetch('https://api.com/me', { credentials: 'include' })   // fetch 默认 'same-origin'，跨域不带
+axios.get('https://api.com/me', { withCredentials: true }) // axios 默认 false，同样要显式开
+```
+
+**Q3：前端开了 `include`，为什么还是 401 或报 CORS 错误？**
+
+因为带 Cookie 需要**两端同时点头**，串联电路缺一不可——前端声明（`include`）+ 服务端声明（`Allow-Credentials: true`）：
+
+| 前端 `include` | 服务端 `Credentials: true` | 结果 |
+| :--- | :--- | :--- |
+| ❌ | ❌ | 请求不带 Cookie → 服务端 401（最常见的"跨域登录态丢失"） |
+| ✅ | ❌ | Cookie 带过去了，但浏览器**丢弃响应**，JS 报 CORS 错误 |
+| ❌ | ✅ | 请求仍不带 Cookie → 401 |
+| ✅ | ✅ | 成功：带 Cookie + JS 能读响应 |
+
+> 💡 **注意第 3 行**：`Allow-Credentials: true` 只是服务端的"放行声明"，它自己不会让请求凭空带 Cookie——带 Cookie 的动作始终由浏览器执行，前提是前端代码显式授权。服务端这把锁补的是另一件事：没有它，即使前端开了 `include`，浏览器也会把带凭证请求的响应整个拦截。
+
+**Q4：为什么 `Allow-Origin: *` 和 `Allow-Credentials: true` 互斥？**
+
+假设允许这个组合，攻击场景如下：
+
+1. 用户登录了 `https://bank.com`，浏览器存有会话 Cookie
+2. 用户访问恶意网站 `evil.com`，页面 JS 执行：
+
+  ```javascript
+
+  // 恶意网站也能开这个开关，include 不是可信前端的专利
+  fetch('https://bank.com/api/transfer', {
+    method: 'POST',
+    credentials: 'include'
+  })
+
+  ```
+
+3. 请求带着用户的 Cookie 到达 bank.com，服务端校验 CORS：`Allow-Origin: *` 意味着"任何源都允许"
+4. 组合效果 = **世界上任何网站都能带着用户 Cookie 访问 bank.com 并读到响应**——CORS 防"偷看"的防线整个失效
+
+所以规范强制：带凭证时必须**精确回显具体 Origin**。一句话理解：**`*` 是"匿名访问"的范围声明，credentials 是"实名访问"的身份通道，两者语义天然冲突**——要么对所有人开放但不带身份，要么带身份但只对点名的人开放。
+
 #### Spring Boot 配置示例
 
 ```java
@@ -90,17 +156,35 @@ public class CorsConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
-            .allowedOrigins("https://frontend.com")  // 不要用 *，配合 Credentials 时必须指定具体源
+            // 只接受精确 Origin，不要用 *；配合 Credentials 时必须指定具体源
+            .allowedOrigins("https://frontend.com")
             .allowedMethods("GET", "POST", "PUT", "DELETE")
+            // 白名单语义：允许跨域请求"携带"哪些请求头，不是"必须带"；* 表示全部放行（开发期省事）
+            // 生产建议显式列出实际用到的头，遵循最小权限：.allowedHeaders("Authorization", "Content-Type")
             .allowedHeaders("*")
-            // 当 allowCredentials(true) 时，allowedOrigins 不能用通配符 
-            // allowCredentials(true) 表示我同意这个跨域请求带上 Cookie"。用 HttpOnly Cookie 存 Token 时必须开，用 Header 传 Token 时不需要开。
-            .allowCredentials(true) ，
-            // "预检结果缓存 1 小时，减少 OPTIONS 请求次数"。生产环境建议设为 3600-86400，兼顾性能和策略更新的及时性。
+            // 同意跨域请求带上 Cookie；此时 allowedOrigins 不能用 *
+            .allowCredentials(true)
+            // 预检结果缓存 1 小时，减少 OPTIONS 请求次数；生产建议 3600-86400，兼顾性能和策略更新及时性
             .maxAge(3600);
     }
 }
 ```
+
+#### 子域名场景：用 `allowedOriginPatterns`
+
+`allowedOrigins` 只接受**精确 Origin**。写 `allowedOrigins("https://*.frontend.com")` 会被当成字面量字符串，和浏览器发来的 `Origin: https://a.frontend.com` 永远比对不上，**所有请求全部被 CORS 拦截**。Spring 5.3+（Boot 2.4+）提供了 `allowedOriginPatterns` 支持子域名匹配，且可与 `allowCredentials(true)` 共用——框架会把命中的具体 Origin 回显到 `Access-Control-Allow-Origin`：
+
+```java
+registry.addMapping("/api/**")
+    // * 匹配任意子域名，如 https://app.frontend.com、https://h5.frontend.com
+    // 注意：裸域 https://frontend.com 不在 *.frontend.com 的匹配范围内，需要的话单独加一项
+    .allowedOriginPatterns("https://*.frontend.com", "https://frontend.com")
+    .allowedMethods("GET", "POST", "PUT", "DELETE")
+    .allowCredentials(true)
+    .maxAge(3600);
+```
+
+> ⚠️ Spring 5.2 / Boot 2.3 及以下没有这个 API，只能自定义 `CorsFilter` 校验 Origin 白名单后动态回显。
 
 #### 预检请求（Preflight）
 
@@ -129,7 +213,7 @@ sequenceDiagram
 | `Allow-Credentials: true` 时不能用 `*` | 规范要求 | 必须指定具体的 Origin |
 | 预检请求缓存失效 | `max-age` 设置过短或未设置 | 合理设置 `maxAge`，减少 OPTIONS 请求 |
 | 本地开发跨域 | 前后端端口不同 | 开发环境可用 Vite/Webpack proxy，生产用 Nginx |
-| 通配符子域名不支持 | `*.example.com` 不被 CORS 支持 | 需服务端动态匹配 Origin 并回显 |
+| 通配符子域名配置不生效 | `allowedOrigins("https://*.example.com")` 是字面量匹配，永远命不中 | Spring 5.3+ 改用 `allowedOriginPatterns`；旧版本需自定义 CorsFilter 动态回显 |
 
 ### 方案二：Nginx 反向代理（生产首选）⭐️⭐️
 

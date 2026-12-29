@@ -81,9 +81,10 @@
 
 ## AI相关
 
-- Transformer 与 LLM 基础
+- [从手写数字识别到 LSTM — 神经网络演进之路](AI/Neural-Network-Evolution-Notes.md)
+- [从词向量到 Transformer — LLM 的核心基石](AI/Transformer-LLM-Notes.md)
 - RAG 实战：Embedding、向量检索、Chunking 策略、混合搜索
-- AI Agent 开发：Spring AI、LangChain/LangGraph、AgentLoop、Harness
+- AI Agent 开发：Spring AI、LangChain/LangGraph、AgentScope、Harness
 - [VLLM 大模型计算加速基本原理](AI/VLLM-Notes.md)
 - [AI 编程方法论：如何让 AI 写出高质量代码](AI/AI-Programming-Notes.md)
 - [Pi Agent 使用指南](AI/Pi-guide.md)
@@ -98,3 +99,8 @@
 - [如何保证Redis与Mysql双写一致性？连续两个面试问到了！](https://juejin.cn/post/7357976193273151539)
 - [网上的 AQS 文章让我很失望](https://juejin.cn/post/7428927105612185627)
 - [Maven入门，读完这篇就够了](https://juejin.cn/post/6844903543711907848)
+
+
+# 优质博客
+
+- [jimlin.me](https://jimlin.me/)projects
