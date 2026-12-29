@@ -1,4 +1,6 @@
 # ADC 与 DAC 学习笔记
+> 📍 **阶段3 · 深入篇** ｜ 主线：[数字与单片机](stage3-00-digital-mcu.md) ｜ 前置：阶段1 分压器 / RC 低通
+
 
 > 教程来源：[ADC 与 DAC · Ohmwork](https://ohmwork.linjiejim.com/learn/digital/adc-dac)
 >

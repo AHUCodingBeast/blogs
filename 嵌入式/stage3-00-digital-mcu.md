@@ -22,6 +22,8 @@ flowchart LR
 
 ---
 
+> 配套深入：[ADC/DAC](stage3-01-adc-dac.md) · [PWM](stage3-02-pwm.md) · [GPIO](stage3-04-gpio.md) · [傅里叶(选读)](stage3-03-fourier-square-wave.md)。
+
 ## 二、逻辑电平与逻辑门（够用即可）
 
 ### 2.1 逻辑电平：3.3V vs 5V
@@ -69,7 +71,7 @@ $$V = \frac{raw}{4095} \times 3.3$$
 - 奈奎斯特：$f_s > 2 f_{max}$。
 - 对策：ADC 前加 **RC 低通**（抗混叠），$f_c < f_s/2$。
 
-> 详见 [03-adc-dac](03-adc-dac.md)。ESP32 注意：ADC2 与 WiFi 冲突、非线性需校准，入门先用 ADC1。
+> 详见 [ADC/DAC 深入](stage3-01-adc-dac.md)。ESP32 注意：ADC2 与 WiFi 冲突、非线性需校准，入门先用 ADC1。
 
 ---
 
@@ -100,7 +102,7 @@ $\tau$ 越大波纹越小但响应越慢（权衡）。
 
 50Hz（20ms 周期），高电平 1~2ms 对应 0~180°。**改占空比没用，要精确控制 ms 数。**
 
-> 详见 [04-pwm](04-pwm.md)。
+> 详见 [PWM 深入](stage3-02-pwm.md)。
 
 ---
 
@@ -117,7 +119,7 @@ $\tau$ 越大波纹越小但响应越慢（权衡）。
 - **上拉/下拉**：给悬空引脚默认电平，防乱飘。ESP32 内部自带，代码 `INPUT_PULLUP` 开启。
 - **负载能力**：单引脚约几十 mA，大负载必须过 MOSFET（阶段2）。
 
-> 详见 [07-gpio](07-gpio.md)。注意 strapping 引脚（如 GPIO0/2/12/15）上电电平影响启动模式，接外设要避开或小心。
+> 详见 [GPIO 深入](stage3-04-gpio.md)。注意 strapping 引脚（如 GPIO0/2/12/15）上电电平影响启动模式，接外设要避开或小心。
 
 ---
 

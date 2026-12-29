@@ -1,4 +1,6 @@
 # PWM 脉宽调制 学习笔记
+> 📍 **阶段3 · 深入篇** ｜ 主线：[数字与单片机](stage3-00-digital-mcu.md) ｜ 前置：GPIO / MOSFET / RC 低通
+
 
 > 教程来源：[PWM 脉宽调制 · Ohmwork](https://ohmwork.linjiejim.com/learn/digital/pwm)
 >
@@ -133,7 +135,7 @@ CPU 写一个数字（如 128）
 
 ### 5.4 傅里叶视角：为什么滤波后是直流？
 
-方波 = 直流分量 + 基频正弦 + 高次谐波（见 `06-fourier-square-wave.md`）
+方波 = 直流分量 + 基频正弦 + 高次谐波（见 `stage3-03-fourier-square-wave.md`）
 
 RC 低通滤波器把高频谐波全滤掉 → 只剩直流分量 = 平均电压 = $V_{high} \times D$
 

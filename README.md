@@ -92,21 +92,24 @@
 
 # 嵌入式（ESP32 方向）
 
-> 来源：[Ohmwork](https://ohmwork.linjiejim.com/learn/basics)。按阶段复习 + 单 topic 深入两层组织；绘图约定见 [AGENT.md](AGENT.md)。
+> 来源：[Ohmwork](https://ohmwork.linjiejim.com/learn/basics)。**阶段主线(00)=复习骨架 + 深入篇(01+)=单 topic 推导**；完整索引与阅读路径见 [嵌入式/README.md](嵌入式/README.md)，绘图约定见 [AGENT.md](AGENT.md)。
 
-## 阶段复习笔记
+## 阶段1 · 电路基础
 
-- [阶段1 · 电路基础（分压/RC/元件/交流）](嵌入式/stage1-circuit-basics.md)
-- [阶段2 · 半导体与电源（二极管/BJT/MOSFET/稳压/电池）](嵌入式/stage2-semiconductors-power.md)
-- [阶段3 · 数字与单片机通信（ADC/PWM/GPIO/UART/I2C/SPI）](嵌入式/stage3-digital-mcu.md)
+- [主线：分压/RC/元件/交流](嵌入式/stage1-00-circuit-basics.md)
 
-## 单 topic 深入
+## 阶段2 · 半导体与电源
 
-- [ADC 与 DAC](嵌入式/03-adc-dac.md)
-- [PWM 脉宽调制](嵌入式/04-pwm.md)
-- [MOSFET](嵌入式/05-mosfet.md)
-- [方波的傅里叶分解](嵌入式/06-fourier-square-wave.md)
-- [单片机与 GPIO](嵌入式/07-gpio.md)
+- [主线：二极管/BJT/MOSFET/稳压/电池](嵌入式/stage2-00-semiconductors-power.md)
+- [深入：MOSFET](嵌入式/stage2-01-mosfet.md)
+
+## 阶段3 · 数字与单片机通信
+
+- [主线：ADC/PWM/GPIO/UART/I2C/SPI](嵌入式/stage3-00-digital-mcu.md)
+- [深入：ADC 与 DAC](嵌入式/stage3-01-adc-dac.md)
+- [深入：PWM 脉宽调制](嵌入式/stage3-02-pwm.md)
+- [深入·选读：方波的傅里叶分解](嵌入式/stage3-03-fourier-square-wave.md)
+- [深入：单片机与 GPIO](嵌入式/stage3-04-gpio.md)
 
 
 # 优秀文章链接

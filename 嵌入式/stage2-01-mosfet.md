@@ -1,4 +1,6 @@
 # MOSFET 学习笔记
+> 📍 **阶段2 · 深入篇** ｜ 主线：[半导体与电源](stage2-00-semiconductors-power.md) ｜ 前置：阶段1 元件与欧姆定律
+
 
 > 教程来源：[MOSFET · Ohmwork](https://ohmwork.linjiejim.com/learn/semiconductors/mosfet)
 >
