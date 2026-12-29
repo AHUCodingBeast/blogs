@@ -57,7 +57,7 @@ $$D = \frac{t_{on}}{T} \qquad V_{avg} = V_{high} \times D$$
 | **500Hz+** | **看不到闪烁** ✅ | 可能还有声音 |
 | **20kHz+** | 完美 | **超出人耳范围** ✅ |
 
-> ESP32 默认 PWM 频率约 5kHz，可通过 `ledcSetup()` 调整。
+> ESP32 用 `ledcAttach(pin, freq, resolution)` 设置频率与分辨率（Arduino-ESP32 3.x）。
 
 ---
 
@@ -85,14 +85,16 @@ RC 低通滤波器把高频谐波全滤掉 → 只剩直流分量 + 微小残余
 
 RC 滤波后永远有残余波纹，大小取决于时间常数 $\tau = RC$ 和 PWM 周期 $T$：
 
-$$V_{ripple} \approx V_{in} \times \frac{T}{\tau}$$
+$$V_{ripple} \approx V_{high} \times D(1-D) \times \frac{T}{\tau} \quad (\tau \gg T)$$
 
-| $\tau$ 取值 | 波纹（3.3V 系统） | 效果 |
+50% 占空比时 $D(1-D)=0.25$ 取最大值，波纹最明显。
+
+| $\tau$ 取值 | 波纹（3.3V、50% 占空比） | 效果 |
 |---|---|---|
-| 0.5T | 很大 | 锯齿波，不能用 |
-| 10T | ~330mV | 有可见波纹 |
-| 100T | ~33mV | 基本可用 |
-| 1000T | ~3.3mV | 几乎看不出 |
+| 0.5T | ~1.65V | 锯齿波，不能用 |
+| 10T | ~83mV | 有可见波纹 |
+| 100T | ~8.3mV | 基本可用 |
+| 1000T | ~0.83mV | 几乎看不出 |
 
 > $\tau$ 越大 → 波纹越小，但占空比变化后响应也越慢。永远在「平滑度」和「响应速度」之间权衡。
 
@@ -172,19 +174,17 @@ ESP32 GPIO ──→ [MOSFET G] ──→ 开关大电流
 ## 八、ESP32 实战
 
 ```cpp
-// ESP32 PWM 设置
-ledcSetup(0, 5000, 8);       // 通道0, 频率5kHz, 8位分辨率(0-255)
-ledcAttachPin(5, 0);         // GPIO5 输出 PWM 通道0
+// ESP32 PWM 设置（Arduino-ESP32 3.x 新 API）
+ledcAttach(5, 5000, 8);      // GPIO5, 频率5kHz, 8位分辨率(0-255)
 
-ledcWrite(0, 64);            // 占空比 25% (64/255)
-ledcWrite(0, 128);           // 占空比 50%
-ledcWrite(0, 192);           // 占空比 75%
+ledcWrite(5, 64);            // 占空比 25% (64/255)
+ledcWrite(5, 128);           // 占空比 50%
+ledcWrite(5, 192);           // 占空比 75%
 
 // 舵机控制（50Hz, 脉冲1-2ms）
-ledcSetup(1, 50, 16);        // 通道1, 50Hz, 16位(0-65535)
-ledcAttachPin(6, 1);
-ledcWrite(1, 3277);          // 1ms 脉冲 (65535 * 1/20)
-ledcWrite(1, 6554);          // 2ms 脉冲 (65535 * 2/20)
+ledcAttach(6, 50, 16);       // GPIO6, 50Hz, 16位(0-65535)
+ledcWrite(6, 3277);          // 1ms 脉冲 (65535 * 1/20)
+ledcWrite(6, 6554);          // 2ms 脉冲 (65535 * 2/20)
 ```
 
 ---

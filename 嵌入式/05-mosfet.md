@@ -132,9 +132,9 @@ pinMode(5, OUTPUT);
 digitalWrite(5, HIGH);   // MOSFET 导通 → 负载工作
 digitalWrite(5, LOW);    // MOSFET 关断 → 负载停止
 
-// PWM 调光/调速
-ledcAttachPin(5, 0);
-ledcWrite(0, 128);       // 50% 占空比 → 灯半亮 / 电机半速
+// PWM 调光/调速（Arduino-ESP32 3.x 新 API）
+ledcAttach(5, 5000, 8);
+ledcWrite(5, 128);       // 50% 占空比 → 灯半亮 / 电机半速
 ```
 
 ---
