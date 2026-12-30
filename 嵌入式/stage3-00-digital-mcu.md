@@ -316,7 +316,7 @@ $$D = \frac{t_{on}}{T}, \qquad V_{avg} = V_{high} \times D$$
 
 ![PWM 转 DAC](imgs/pwm_to_dac.png)
 
-**图在说什么：** 上=PWM 方波；中=RC 后爬升稳在平均 1.65V；下=稳态放大残留波纹≈83mV。
+**图在说什么：** 上=PWM 方波；中=RC 后爬升、稳在平均 1.65V；下=**把稳态段局部放大(zoom)**看残留三角波纹≈83mV（纵轴缩到 1.55~1.75V 才看得清；是看图放大，不是放大电路）。
 
 $$V_{ripple} \approx V_{high}\, D(1-D)\, \frac{T}{\tau}, \quad \tau=RC$$
 
