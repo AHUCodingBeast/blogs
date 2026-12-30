@@ -278,6 +278,8 @@ int raw = analogRead(34); float v = raw * 3.3 / 4095.0;
 
 **干嘛的：** GPIO 只有 0/1，怎么输出"半亮/半速/某个电压"？靠**飞快地开关、调"开"的时间占比**，让负载或滤波器感受到平均值。
 
+**先认得 DAC：** DAC=Digital-to-Analog Converter（数模转换器）=ADC 的**反向翻译官**：写一个数字→输出对应模拟电压。例：8 位、3.3V 参考写 128→3.3×128/255≈1.65V。ESP32 自带 2 路 8 位**真 DAC**(GPIO25/26)，输出天生平滑；**PWM+RC 则是用 GPIO+R+C "假装"一个 DAC**（软 DAC/廉价 DAC），省真 DAC 引脚但有波纹/响应慢。
+
 ### 5.1 占空比=开关时间占比
 
 $$D = \frac{t_{on}}{T}, \qquad V_{avg} = V_{high} \times D$$
